@@ -200,6 +200,10 @@ func checkOneFile(env system.Env, name string, timeout time.Duration, scutilReso
 			"try: sudo splitdns flush")
 	}
 
+	reportNameserverReachability(nss, port, dom, label, timeout, add)
+}
+
+func reportNameserverReachability(nss []string, port, dom, label string, timeout time.Duration, add func(string, Status, string, string)) {
 	// DNS reachability via a real DNS probe (not a bare TCP connect).
 	for _, ns := range nss {
 		if net.ParseIP(ns) == nil {
