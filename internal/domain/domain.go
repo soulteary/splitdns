@@ -31,25 +31,8 @@ const maxLabelLength = 63
 func Normalize(input string, allowSingleLabel, allowLocal bool) (Result, error) {
 	var res Result
 
-	if input == "" {
-		return res, fmt.Errorf("domain must not be empty")
-	}
-
-	if strings.ContainsRune(input, 0) {
-		return res, fmt.Errorf("domain must not contain NUL characters")
-	}
-
-	for _, r := range input {
-		if r < 0x20 || r == 0x7f {
-			return res, fmt.Errorf("domain must not contain control characters")
-		}
-		if r == ' ' || r == '\t' || r == '\n' || r == '\r' {
-			return res, fmt.Errorf("domain must not contain whitespace")
-		}
-	}
-
-	if strings.ContainsAny(input, "/\\") {
-		return res, fmt.Errorf("domain must not contain path separators (/ or \\)")
+	if err := validateDomainInput(input); err != nil {
+		return res, err
 	}
 
 	lowered := strings.ToLower(strings.TrimSpace(input))
@@ -100,6 +83,31 @@ func Normalize(input string, allowSingleLabel, allowLocal bool) (Result, error) 
 	}
 
 	return res, nil
+}
+
+func validateDomainInput(input string) error {
+	if input == "" {
+		return fmt.Errorf("domain must not be empty")
+	}
+
+	if strings.ContainsRune(input, 0) {
+		return fmt.Errorf("domain must not contain NUL characters")
+	}
+
+	for _, r := range input {
+		if r < 0x20 || r == 0x7f {
+			return fmt.Errorf("domain must not contain control characters")
+		}
+		if r == ' ' {
+			return fmt.Errorf("domain must not contain whitespace")
+		}
+	}
+
+	if strings.ContainsAny(input, "/\\") {
+		return fmt.Errorf("domain must not contain path separators (/ or \\)")
+	}
+
+	return nil
 }
 
 func validateLabel(label string) error {

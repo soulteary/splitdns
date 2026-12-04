@@ -98,6 +98,10 @@ func runRemove(rawDomain string, yes, dryRun, noFlush bool) error {
 		result.FlushSteps = resolver.Flush(env, false)
 	}
 
+	return reportRemoval(result)
+}
+
+func reportRemoval(result resolver.ApplyResult) error {
 	if flagJSON {
 		if err := output.JSON(env.Stdout, result); err != nil {
 			return runtimeErrorf("%v", err)
@@ -105,7 +109,7 @@ func runRemove(rawDomain string, yes, dryRun, noFlush bool) error {
 		return flushFailureExit(result)
 	}
 
-	fmt.Fprintln(env.Stdout, colorizer().Green("Removed ")+path)
+	fmt.Fprintln(env.Stdout, colorizer().Green("Removed ")+result.Path)
 	reportFlushSteps(result.FlushSteps)
 	return flushFailureExit(result)
 }
