@@ -1,11 +1,11 @@
 # Go Report Card
 
-**Grade: A+** (99.0%)
+**Grade: A+** (100.0%)
 
 | Metric | Value |
 | ------ | ----- |
 | Files | 47 |
-| Issues | 4 |
+| Issues | 0 |
 
 ## Checks
 
@@ -13,23 +13,12 @@
 | ----- | ----- |
 | gofmt | 100% |
 | go_vet | 100% |
-| gocyclo | 91% |
+| gocyclo | 100% |
 | ineffassign | 100% |
 | license | 100% |
 | misspell | 100% |
 
-## Issues
-
-### gocyclo
-
-- `internal/domain/domain.go`
-  - Line 31: cyclomatic complexity 21 for function Normalize
-- `internal/diagnose/check.go`
-  - Line 130: cyclomatic complexity 21 for function checkOneFile
-- `cmd/set.go`
-  - Line 34: cyclomatic complexity 20 for function runSet
-- `cmd/remove.go`
-  - Line 42: cyclomatic complexity 16 for function runRemove
+No issues found. Nice work!
 
 ---
 

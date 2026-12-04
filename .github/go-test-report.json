@@ -7,9 +7,9 @@
     "skipped": 0
   },
   "coverage": {
-    "covered_statements": 1029,
-    "total_statements": 1312,
-    "percentage": 78.43,
+    "covered_statements": 1038,
+    "total_statements": 1323,
+    "percentage": 78.46,
     "threshold": 0
   },
   "packages": [
@@ -25,7 +25,7 @@
       "status": "pass",
       "tests": 34,
       "failed": 0,
-      "coverage": 73.83
+      "coverage": 73.84
     },
     {
       "name": "internal/config",
@@ -46,7 +46,7 @@
       "status": "pass",
       "tests": 4,
       "failed": 0,
-      "coverage": 94.29
+      "coverage": 94.52
     },
     {
       "name": "internal/output",
