@@ -59,6 +59,25 @@ func runSet(cmd *cobra.Command, rawDomain string, f *addSetFlags) error {
 	}
 	config.EnsureManaged(cfg)
 
+	if err := applySetFields(cmd, cfg, f); err != nil {
+		return err
+	}
+
+	content := config.Serialize(cfg)
+
+	if !f.dryRun {
+		if err := requireRoot(fmt.Sprintf("splitdns set %s", rawDomain)); err != nil {
+			return err
+		}
+	}
+
+	// set always modifies an existing file; force the overwrite path while
+	// still taking a backup.
+	f.force = true
+	return applyWrite(name, content, f, rawDomain)
+}
+
+func applySetFields(cmd *cobra.Command, cfg *config.Config, f *addSetFlags) error {
 	fs := cmd.Flags()
 
 	if fs.Changed("nameserver") {
@@ -86,16 +105,5 @@ func runSet(cmd *cobra.Command, rawDomain string, f *addSetFlags) error {
 		return argErrorf("no fields specified to update; provide at least one of --nameserver/--port/--search-order/--timeout")
 	}
 
-	content := config.Serialize(cfg)
-
-	if !f.dryRun {
-		if err := requireRoot(fmt.Sprintf("splitdns set %s", rawDomain)); err != nil {
-			return err
-		}
-	}
-
-	// set always modifies an existing file; force the overwrite path while
-	// still taking a backup.
-	f.force = true
-	return applyWrite(name, content, f, rawDomain)
+	return nil
 }

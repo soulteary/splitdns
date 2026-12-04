@@ -137,28 +137,8 @@ func checkOneFile(env system.Env, name string, timeout time.Duration, scutilReso
 		add(label+":name", StatusWarn, fmt.Sprintf("filename %q is not a valid domain: %v", name, derr), "")
 	}
 
-	info, err := os.Lstat(full)
-	if err != nil {
-		add(label, StatusError, fmt.Sprintf("cannot stat %s: %v", full, err), "")
+	if !reportResolverFileMetadata(full, label, add) {
 		return
-	}
-	if info.Mode()&os.ModeSymlink != 0 {
-		add(label+":type", StatusError, fmt.Sprintf("%s is a symlink", full),
-			"remove the symlink; resolver files must be regular files")
-		return
-	}
-	if !info.Mode().IsRegular() {
-		add(label+":type", StatusError, fmt.Sprintf("%s is not a regular file", full), "")
-		return
-	}
-	add(label+":type", StatusOK, "regular file", "")
-
-	perm := info.Mode().Perm()
-	if perm&0o022 != 0 {
-		add(label+":perms", StatusWarn, fmt.Sprintf("%s is group/world writable (%o)", full, perm),
-			"consider: sudo chmod 0644 "+full)
-	} else {
-		add(label+":perms", StatusOK, fmt.Sprintf("permissions %o", perm), "")
 	}
 
 	raw, err := os.ReadFile(full)
@@ -220,6 +200,10 @@ func checkOneFile(env system.Env, name string, timeout time.Duration, scutilReso
 			"try: sudo splitdns flush")
 	}
 
+	reportNameserverReachability(nss, port, dom, label, timeout, add)
+}
+
+func reportNameserverReachability(nss []string, port, dom, label string, timeout time.Duration, add func(string, Status, string, string)) {
 	// DNS reachability via a real DNS probe (not a bare TCP connect).
 	for _, ns := range nss {
 		if net.ParseIP(ns) == nil {
@@ -235,6 +219,34 @@ func checkOneFile(env system.Env, name string, timeout time.Duration, scutilReso
 				fmt.Sprintf("%s:%s answered a DNS query", ns, port), "")
 		}
 	}
+}
+
+func reportResolverFileMetadata(full, label string, add func(string, Status, string, string)) bool {
+	info, err := os.Lstat(full)
+	if err != nil {
+		add(label, StatusError, fmt.Sprintf("cannot stat %s: %v", full, err), "")
+		return false
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		add(label+":type", StatusError, fmt.Sprintf("%s is a symlink", full),
+			"remove the symlink; resolver files must be regular files")
+		return false
+	}
+	if !info.Mode().IsRegular() {
+		add(label+":type", StatusError, fmt.Sprintf("%s is not a regular file", full), "")
+		return false
+	}
+	add(label+":type", StatusOK, "regular file", "")
+
+	perm := info.Mode().Perm()
+	if perm&0o022 != 0 {
+		add(label+":perms", StatusWarn, fmt.Sprintf("%s is group/world writable (%o)", full, perm),
+			"consider: sudo chmod 0644 "+full)
+	} else {
+		add(label+":perms", StatusOK, fmt.Sprintf("permissions %o", perm), "")
+	}
+
+	return true
 }
 
 func reportOverlaps(files []string, add func(string, Status, string, string)) {
